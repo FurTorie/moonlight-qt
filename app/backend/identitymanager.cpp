@@ -13,6 +13,26 @@
 #define SER_KEY "key"
 
 IdentityManager* IdentityManager::s_Im = nullptr;
+int IdentityManager::s_Screen = 0;
+
+void
+IdentityManager::useScreen(int index)
+{
+    Q_ASSERT(s_Im == nullptr);
+    s_Screen = index;
+}
+
+QByteArray
+IdentityManager::getScreenCertificate(int index)
+{
+    return IdentityManager(index).getCertificate();
+}
+
+QString
+IdentityManager::key(const char* name) const
+{
+    return m_Screen == 0 ? QString(name) : QString("screens/%1/%2").arg(m_Screen).arg(name);
+}
 
 IdentityManager*
 IdentityManager::get()
@@ -20,7 +40,7 @@ IdentityManager::get()
     // This will always be called first on the main thread,
     // so it's safe to initialize without locks.
     if (s_Im == nullptr) {
-        s_Im = new IdentityManager();
+        s_Im = new IdentityManager(s_Screen);
     }
 
     return s_Im;
@@ -100,18 +120,19 @@ void IdentityManager::createCredentials(QSettings& settings)
         qFatal("Newly generated private key is unreadable");
     }
 
-    settings.setValue(SER_CERT, m_CachedPemCert);
-    settings.setValue(SER_KEY, m_CachedPrivateKey);
+    settings.setValue(key(SER_CERT), m_CachedPemCert);
+    settings.setValue(key(SER_KEY), m_CachedPrivateKey);
 
     qInfo() << "Wrote new identity credentials to settings";
 }
 
-IdentityManager::IdentityManager()
+IdentityManager::IdentityManager(int screen)
+    : m_Screen(screen)
 {
     QSettings settings;
 
-    m_CachedPemCert = settings.value(SER_CERT).toByteArray();
-    m_CachedPrivateKey = settings.value(SER_KEY).toByteArray();
+    m_CachedPemCert = settings.value(key(SER_CERT)).toByteArray();
+    m_CachedPrivateKey = settings.value(key(SER_KEY)).toByteArray();
 
     if (m_CachedPemCert.isEmpty() || m_CachedPrivateKey.isEmpty()) {
         qInfo() << "No existing credentials found";
@@ -135,7 +156,7 @@ IdentityManager::IdentityManager()
     }
 
     // Load the unique ID from settings
-    m_CachedUniqueId = settings.value(SER_UNIQUEID).toString();
+    m_CachedUniqueId = settings.value(key(SER_UNIQUEID)).toString();
     if (!m_CachedUniqueId.isEmpty()) {
         qInfo() << "Loaded unique ID from settings:" << m_CachedUniqueId;
     }
@@ -147,7 +168,7 @@ IdentityManager::IdentityManager()
 
         qInfo() << "Generated new unique ID:" << m_CachedUniqueId;
 
-        settings.setValue(SER_UNIQUEID, m_CachedUniqueId);
+        settings.setValue(key(SER_UNIQUEID), m_CachedUniqueId);
     }
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPoint>
 #include <QRect>
 #include <QQmlEngine>
 
@@ -192,7 +193,8 @@ public:
     bool pauseWhenMinimized;
 
     // Command line only, never saved
-    int targetScreen = 0; // 1 is the primary screen, 0 lets Moonlight choose
+    int screenGroupMember = -1; // Position in a ScreenGroup, or -1
+    QPoint screenPosition; // Screen to use in a ScreenGroup, in physical pixels
     bool muteAudio = false;
     bool backgroundGamepad;
     bool reverseScrollDirection;

@@ -98,6 +98,7 @@ public:
     QVector<NvDisplayMode> displayModes;
     int maxLumaPixelsHEVC;
     int serverCodecModeSupport;
+    int clientScreensVersion = 0; // Nonzero if we may stream several of our screens
     QString gpuModel;
     bool isSupportedServerVersion;
 

@@ -19,6 +19,9 @@ ApplicationWindow {
     property bool clearOnBack: false
 
     id: window
+
+    // The group already shows the progress. This window only appears for errors.
+    opacity: screenGroupMember ? 0 : 1
     width: 1280
     height: 600
 

@@ -61,6 +61,26 @@ CenteredGridView {
         activated = false
     }
 
+    function startScreens(appIndex)
+    {
+        var group = appModel.createScreenGroupForApp(appIndex)
+        var screens = group.screens()
+        if (screens.length > 2) {
+            screenDialog.group = group
+            screenDialog.screens = screens
+            screenDialog.open()
+        }
+        else {
+            pushScreens(group, screens.map(function(screen) { return screen.index }))
+        }
+    }
+
+    function pushScreens(group, selected)
+    {
+        var component = Qt.createComponent("ScreenGroupSegue.qml")
+        stackView.push(component.createObject(stackView, {"group": group, "selected": selected}))
+    }
+
     function createModel()
     {
         var model = Qt.createQmlObject('import AppModel 1.0; AppModel {}', parent, '')
@@ -206,7 +226,7 @@ CenteredGridView {
         function launchOrResumeSelectedApp(quitExistingApp)
         {
             var runningId = appModel.getRunningAppId()
-            if (runningId !== 0 && runningId !== model.appid) {
+            if (runningId !== 0 && runningId !== appModel.getBaseAppId(index)) {
                 if (quitExistingApp) {
                     quitAppDialog.appName = appModel.getRunningAppName()
                     quitAppDialog.segueToStream = true
@@ -215,6 +235,11 @@ CenteredGridView {
                     quitAppDialog.open()
                 }
 
+                return
+            }
+
+            if (model.multiScreen) {
+                startScreens(index)
                 return
             }
 
@@ -309,7 +334,7 @@ CenteredGridView {
                     checked: model.directLaunch
                     text: qsTr("Direct Launch")
                     onTriggered: appModel.setAppDirectLaunch(model.index, !model.directLaunch)
-                    enabled: !model.hidden
+                    enabled: !model.hidden && !model.multiScreen
 
                     ToolTip.text: qsTr("Launch this app immediately when the host is selected, bypassing the app selection grid.")
                     ToolTip.delay: 1000
@@ -321,7 +346,7 @@ CenteredGridView {
                     checked: model.hidden
                     text: qsTr("Hide Game")
                     onTriggered: appModel.setAppHidden(model.index, !model.hidden)
-                    enabled: model.hidden || (!model.running && !model.directLaunch)
+                    enabled: !model.multiScreen && (model.hidden || (!model.running && !model.directLaunch))
 
                     ToolTip.text: qsTr("Hide this game from the app grid. To access hidden games, right-click on the host and choose %1.").arg(qsTr("View All Apps"))
                     ToolTip.delay: 1000
@@ -361,7 +386,14 @@ CenteredGridView {
                 // Store the session and app name if we're going to stream after
                 // successfully quitting the old app.
                 params.nextAppName = nextAppName
-                params.nextSession = appModel.createSessionForApp(nextAppIndex)
+                if (appModel.getBaseAppId(nextAppIndex) !== appModel.data(appModel.index(nextAppIndex, 0), appModel.appIdRole())) {
+                    // The user picks the screens once the old app is gone
+                    params.nextAppName = null
+                    params.nextSession = null
+                }
+                else {
+                    params.nextSession = appModel.createSessionForApp(nextAppIndex)
+                }
             }
             else {
                 params.nextAppName = null
@@ -372,6 +404,66 @@ CenteredGridView {
         }
 
         onAccepted: quitApp()
+    }
+
+    NavigableDialog {
+        id: screenDialog
+        property var group
+        property var screens: []
+        property var selected: []
+        title: qsTr("Which screens do you want to use?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        function updateSelection() {
+            var indexes = []
+            for (var i = 0; i < screenRepeater.count; i++) {
+                if (screenRepeater.itemAt(i).checked) {
+                    indexes.push(screens[i].index)
+                }
+            }
+            selected = indexes
+            standardButton(Dialog.Ok).enabled = indexes.length > 0
+        }
+
+        onOpened: {
+            allScreens.checked = true
+            for (var i = 0; i < screenRepeater.count; i++) {
+                screenRepeater.itemAt(i).checked = true
+            }
+            updateSelection()
+            allScreens.forceActiveFocus(Qt.TabFocus)
+        }
+        onAccepted: pushScreens(group, selected)
+
+        Column {
+            CheckBox {
+                id: allScreens
+                text: qsTr("All screens")
+                font.pointSize: 12
+                font.bold: true
+                onClicked: {
+                    for (var i = 0; i < screenRepeater.count; i++) {
+                        screenRepeater.itemAt(i).checked = checked
+                    }
+                    screenDialog.updateSelection()
+                }
+            }
+
+            Repeater {
+                id: screenRepeater
+                model: screenDialog.screens
+
+                CheckBox {
+                    leftPadding: 30
+                    text: modelData.name + "  -  " + modelData.details
+                    font.pointSize: 12
+                    onClicked: {
+                        screenDialog.updateSelection()
+                        allScreens.checked = screenDialog.selected.length === screenRepeater.count
+                    }
+                }
+            }
+        }
     }
 
     ScrollBar.vertical: ScrollBar {}

@@ -79,6 +79,7 @@ Item {
         }
         else {
             // Show the Qt window again after streaming
+            window.opacity = 1
             window.visible = true
 
             // Display any launch errors. We do this after

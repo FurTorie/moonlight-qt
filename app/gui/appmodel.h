@@ -2,6 +2,7 @@
 
 #include "backend/boxartmanager.h"
 #include "backend/computermanager.h"
+#include "streaming/multiscreen.h"
 #include "streaming/session.h"
 
 #include <QAbstractListModel>
@@ -19,6 +20,7 @@ class AppModel : public QAbstractListModel
         AppIdRole,
         DirectLaunchRole,
         AppCollectorGameRole,
+        MultiScreenRole,
     };
 
 public:
@@ -28,6 +30,11 @@ public:
     Q_INVOKABLE void initialize(ComputerManager* computerManager, int computerIndex, bool showHiddenGames);
 
     Q_INVOKABLE Session* createSessionForApp(int appIndex);
+
+    Q_INVOKABLE ScreenGroup* createScreenGroupForApp(int appIndex);
+
+    // The app itself for an entry that streams it to several screens
+    Q_INVOKABLE int getBaseAppId(int appIndex);
 
     Q_INVOKABLE int getDirectLaunchAppIndex();
 
@@ -40,6 +47,8 @@ public:
     Q_INVOKABLE void setAppHidden(int appIndex, bool hidden);
 
     Q_INVOKABLE void setAppDirectLaunch(int appIndex, bool directLaunch);
+
+    Q_INVOKABLE int appIdRole() const { return AppIdRole; }
 
     QVariant data(const QModelIndex &index, int role) const override;
 
@@ -64,7 +73,7 @@ private:
 
     NvComputer* m_Computer;
     BoxArtManager m_BoxArtManager;
-    ComputerManager* m_ComputerManager;
+    ComputerManager* m_ComputerManager = nullptr;
     QVector<NvApp> m_VisibleApps, m_AllApps;
     int m_CurrentGameId;
     bool m_ShowHiddenGames;

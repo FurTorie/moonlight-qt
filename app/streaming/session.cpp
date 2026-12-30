@@ -1,5 +1,6 @@
 #include "session.h"
 #include "settings/streamingpreferences.h"
+#include "streaming/multiscreen.h"
 #include "streaming/streamutils.h"
 #include "backend/richpresencemanager.h"
 
@@ -1335,12 +1336,18 @@ void Session::getWindowDimensions(int& x, int& y,
         displayIndex = SDL_GetWindowDisplayIndex(m_Window);
         SDL_assert(displayIndex >= 0);
     }
-    // SDL always lists the primary display first
-    else if (m_Preferences->targetScreen > 0 && m_Preferences->targetScreen <= SDL_GetNumVideoDisplays()) {
-        displayIndex = m_Preferences->targetScreen - 1;
+    // Each member of a group has its own display
+    else if (m_Preferences->screenGroupMember >= 0) {
+        for (int i = 0; i < SDL_GetNumVideoDisplays(); i++) {
+            SDL_Rect bounds;
+            if (SDL_GetDisplayBounds(i, &bounds) == 0 &&
+                    bounds.x == m_Preferences->screenPosition.x() && bounds.y == m_Preferences->screenPosition.y()) {
+                displayIndex = i;
+            }
+        }
         SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
-                    "Using requested display %d",
-                    displayIndex);
+                    "Using display %d for screen %d of the group",
+                    displayIndex, m_Preferences->screenGroupMember);
     }
     // Create our window on the same display that Qt's UI
     // was being displayed on.
@@ -2081,6 +2088,7 @@ void Session::exec()
     StreamUtils::enterAsyncLoggingMode();
 
     startDevices();
+    ScreenGroupMember::reportStarted();
 
     // Hijack this thread to be the SDL main thread. We have to do this
     // because we want to suspend all Qt processing until the stream is over.
@@ -2164,6 +2172,12 @@ void Session::exec()
             case SDL_CODE_CAMERAS_FAILED:
                 showMessage(tr("The cameras could not be used"));
                 break;
+            case ScreenGroupMember::SDL_CODE_MINIMIZE:
+                SDL_MinimizeWindow(m_Window);
+                break;
+            case ScreenGroupMember::SDL_CODE_RESTORE:
+                SDL_RestoreWindow(m_Window);
+                break;
             case SDL_CODE_HIDE_MESSAGE:
                 hideMessage((int)(intptr_t)event.user.data1);
                 break;
@@ -2192,10 +2206,12 @@ void Session::exec()
                 break;
             case SDL_WINDOWEVENT_MINIMIZED:
                 setVideoPaused(true);
+                ScreenGroupMember::reportMinimized(true);
                 break;
             case SDL_WINDOWEVENT_RESTORED:
             case SDL_WINDOWEVENT_MAXIMIZED:
                 setVideoPaused(false);
+                ScreenGroupMember::reportMinimized(false);
                 break;
             }
 

@@ -4,6 +4,14 @@
 <context>
     <name>AppView</name>
     <message>
+        <source>Which screens do you want to use?</source>
+        <translation>Quels écrans veux-tu utiliser ?</translation>
+    </message>
+    <message>
+        <source>All screens</source>
+        <translation>Tous les écrans</translation>
+    </message>
+    <message>
         <location filename="../gui/AppView.qml" line="143"/>
         <location filename="../gui/AppView.qml" line="299"/>
         <source>Resume Game</source>
@@ -1383,6 +1391,46 @@
         <location filename="../gui/main.qml" line="487"/>
         <source>Are you sure you want to quit?</source>
         <translation>Êtes-vous sûr de vouloir quitter&#x202f;?</translation>
+    </message>
+</context>
+<context>
+    <name>AppModel</name>
+    <message>
+        <source>Desktop on several screens</source>
+        <translation>Desktop multi-écrans</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenGroupSegue</name>
+    <message numerus="yes">
+        <source>Opening %n screen(s)...</source>
+        <translation>
+            <numerusform>Ouverture de %n écran...</numerusform>
+            <numerusform>Ouverture de %n écrans...</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Press %1 to switch between this computer and the host</source>
+        <translation>%1 pour passer de cet ordinateur au PC hôte et revenir</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenGroup</name>
+    <message>
+        <source>%1 (main screen)</source>
+        <translation>%1 (écran principal)</translation>
+    </message>
+    <message>
+        <source>No screen is available</source>
+        <translation>Aucun écran n&apos;est disponible</translation>
+    </message>
+    <message>
+        <source>The host PC refused the additional screens: %1</source>
+        <translation>Le PC hôte a refusé les écrans supplémentaires : %1</translation>
+    </message>
+    <message>
+        <source>The host PC did not answer: %1</source>
+        <translation>Le PC hôte n&apos;a pas répondu : %1</translation>
     </message>
 </context>
 </TS>

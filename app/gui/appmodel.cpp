@@ -1,10 +1,25 @@
 #include "appmodel.h"
 
+#include <QGuiApplication>
+#include <QScreen>
+
+// Entries that stream an app to several screens don't exist on the host. They use the negated ID of the app.
+#define MULTI_SCREEN_BASE_APP "Desktop"
+
 AppModel::AppModel(QObject *parent)
     : QAbstractListModel(parent)
 {
     connect(&m_BoxArtManager, &BoxArtManager::boxArtLoadComplete,
             this, &AppModel::handleBoxArtLoaded);
+
+    // Several screens are only offered while they are plugged in
+    const auto updateScreens = [this] {
+        if (m_ComputerManager != nullptr) {
+            updateAppList(m_AllApps);
+        }
+    };
+    connect(qGuiApp, &QGuiApplication::screenAdded, this, updateScreens);
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, updateScreens, Qt::QueuedConnection);
 }
 
 void AppModel::initialize(ComputerManager* computerManager, int computerIndex, bool showHiddenGames)
@@ -47,6 +62,22 @@ Session* AppModel::createSessionForApp(int appIndex)
     return new Session(m_Computer, app);
 }
 
+ScreenGroup* AppModel::createScreenGroupForApp(int appIndex)
+{
+    for (const NvApp& app : std::as_const(m_AllApps)) {
+        if (app.id == getBaseAppId(appIndex)) {
+            return new ScreenGroup(m_Computer, app);
+        }
+    }
+
+    return nullptr;
+}
+
+int AppModel::getBaseAppId(int appIndex)
+{
+    return qAbs(m_VisibleApps.at(appIndex).id);
+}
+
 int AppModel::getDirectLaunchAppIndex()
 {
     for (int i = 0; i < m_VisibleApps.count(); i++) {
@@ -82,7 +113,13 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
         return app.name;
     case RunningRole:
         return m_Computer->currentGameId == app.id;
+    case MultiScreenRole:
+        return app.id < 0;
     case BoxArtRole:
+        if (app.id < 0) {
+            // The placeholder shows the name
+            return QUrl("qrc:/res/no_app_image.png");
+        }
         // FIXME: const-correctness
         return const_cast<BoxArtManager&>(m_BoxArtManager).loadBoxArt(m_Computer, app);
     case HiddenRole:
@@ -109,6 +146,7 @@ QHash<int, QByteArray> AppModel::roleNames() const
     names[AppIdRole] = "appid";
     names[DirectLaunchRole] = "directLaunch";
     names[AppCollectorGameRole] = "appCollectorGame";
+    names[MultiScreenRole] = "multiScreen";
 
     return names;
 }
@@ -139,6 +177,14 @@ QVector<NvApp> AppModel::getVisibleApps(const QVector<NvApp>& appList)
         // check it by mistake.
         if (m_ShowHiddenGames || !app.hidden || isAppCurrentlyVisible(app)) {
             visibleApps.append(app);
+
+            if (app.name == MULTI_SCREEN_BASE_APP && app.id > 0 && ScreenGroup::isSupported(m_Computer)) {
+                NvApp multiScreen = app;
+                multiScreen.id = -app.id;
+                multiScreen.name = tr("Desktop on several screens");
+                multiScreen.directLaunch = false;
+                visibleApps.append(multiScreen);
+            }
         }
     }
 
@@ -268,7 +314,8 @@ void AppModel::handleComputerStateChanged(NvComputer* computer)
     // First, process additions/removals from the app list. This
     // is required because the new game may now be running, so
     // we can't check that first.
-    if (computer->appList != m_AllApps) {
+    // The host may also start or stop supporting several screens.
+    if (computer->appList != m_AllApps || getVisibleApps(m_AllApps) != m_VisibleApps) {
         updateAppList(computer->appList);
     }
 

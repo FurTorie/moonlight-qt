@@ -51,6 +51,7 @@
 #include "backend/autoupdatechecker.h"
 #include "backend/computermanager.h"
 #include "backend/systemproperties.h"
+#include "streaming/multiscreen.h"
 #include "streaming/session.h"
 #include "settings/streamingpreferences.h"
 #include "gui/sdlgamepadkeynavigation.h"
@@ -933,6 +934,7 @@ int main(int argc, char *argv[])
     // Register our C++ types for QML
     qmlRegisterType<ComputerModel>("ComputerModel", 1, 0, "ComputerModel");
     qmlRegisterType<AppModel>("AppModel", 1, 0, "AppModel");
+    qmlRegisterUncreatableType<ScreenGroup>("ScreenGroup", 1, 0, "ScreenGroup", "ScreenGroup cannot be created from QML");
     qmlRegisterUncreatableType<Session>("Session", 1, 0, "Session", "Session cannot be created from QML");
     qmlRegisterSingletonType<ComputerManager>("ComputerManager", 1, 0,
                                               "ComputerManager",
@@ -961,6 +963,12 @@ int main(int argc, char *argv[])
                                                    });
 
     // Create the identity manager on the main thread
+    const int groupOption = app.arguments().indexOf("--screen-group-member");
+    const bool groupMember = groupOption >= 0 && commandLineParserResult == GlobalCommandLineParser::StreamRequested;
+    if (groupMember) {
+        IdentityManager::useScreen(app.arguments().value(groupOption + 1).toInt());
+        ScreenGroupMember::start();
+    }
     IdentityManager::get();
 
     // We require the Material theme
@@ -1034,6 +1042,7 @@ int main(int argc, char *argv[])
 
     if (hasGUI) {
         engine.rootContext()->setContextProperty("initialView", initialView);
+        engine.rootContext()->setContextProperty("screenGroupMember", groupMember);
         engine.rootContext()->setContextProperty("runConfigChecks", commandLineParserResult == GlobalCommandLineParser::NormalStartRequested);
 
         // Load the main.qml file

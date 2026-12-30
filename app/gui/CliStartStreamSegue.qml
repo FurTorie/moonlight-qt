@@ -23,12 +23,14 @@ Item {
     }
 
     function onLaunchFailed(message) {
+        window.opacity = 1
         errorDialog.text = message
         errorDialog.open()
         console.error(message)
     }
 
     function onAppQuitRequired(appName) {
+        window.opacity = 1
         quitAppDialog.appName = appName
         quitAppDialog.open()
     }

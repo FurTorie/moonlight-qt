@@ -360,7 +360,9 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     parser.addToggleOption("game-optimization", "game optimizations");
     parser.addToggleOption("audio-on-host", "audio on host PC");
     parser.addToggleOption("frame-pacing", "frame pacing");
-    parser.addValueOption("screen", "screen number (1 is the primary screen)");
+    // Used by ScreenGroup
+    parser.addValueOption("screen-group-member", "position in a group of screens");
+    parser.addValueOption("screen-position", "<x>,<y> position of the screen");
     parser.addToggleOption("mute-audio", "muted audio for the whole session");
     parser.addToggleOption("mute-on-focus-loss", "mute audio when Moonlight window loses focus");
     parser.addToggleOption("background-gamepad", "background gamepad input");
@@ -469,9 +471,20 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     // Resolve --frame-pacing and --no-frame-pacing options
     preferences->framePacing = parser.getToggleOptionValue("frame-pacing", preferences->framePacing);
 
-    // Resolve --screen option
-    if (parser.isSet("screen")) {
-        preferences->targetScreen = parser.getIntOption("screen");
+    // Resolve --screen-group-member and --screen-position options
+    if (parser.isSet("screen-group-member")) {
+        preferences->screenGroupMember = parser.getIntOption("screen-group-member");
+        const auto position = parser.value("screen-position").split(',');
+        preferences->screenPosition = QPoint(position.value(0).toInt(), position.value(1).toInt());
+
+        if (preferences->screenGroupMember > 0) {
+            // The first screen takes care of everything that isn't a picture
+            preferences->muteAudio = true;
+            preferences->enableMicrophone = false;
+            preferences->enableCameras = false;
+            preferences->backgroundGamepad = false;
+            preferences->richPresence = false;
+        }
     }
 
     // Resolve --mute-audio and --no-mute-audio options
