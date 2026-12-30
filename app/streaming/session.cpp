@@ -577,7 +577,7 @@ Session::Session(NvComputer* computer, NvApp& app, StreamingPreferences *prefere
       m_Window(nullptr),
       m_VideoDecoder(nullptr),
       m_DecoderLock(SDL_CreateMutex()),
-      m_AudioMuted(false),
+      m_AudioMuted(m_Preferences->muteAudio),
       m_QtWindow(nullptr),
       m_UnexpectedTermination(true), // Failure prior to streaming is unexpected
       m_InputHandler(nullptr),
@@ -1334,6 +1334,13 @@ void Session::getWindowDimensions(int& x, int& y,
     if (m_Window != nullptr) {
         displayIndex = SDL_GetWindowDisplayIndex(m_Window);
         SDL_assert(displayIndex >= 0);
+    }
+    // SDL always lists the primary display first
+    else if (m_Preferences->targetScreen > 0 && m_Preferences->targetScreen <= SDL_GetNumVideoDisplays()) {
+        displayIndex = m_Preferences->targetScreen - 1;
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    "Using requested display %d",
+                    displayIndex);
     }
     // Create our window on the same display that Qt's UI
     // was being displayed on.
@@ -2176,7 +2183,7 @@ void Session::exec()
                 break;
             case SDL_WINDOWEVENT_FOCUS_GAINED:
                 if (m_Preferences->muteOnFocusLoss) {
-                    m_AudioMuted = false;
+                    m_AudioMuted = m_Preferences->muteAudio;
                 }
                 m_InputHandler->notifyFocusGained();
                 break;

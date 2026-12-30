@@ -360,6 +360,8 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
     parser.addToggleOption("game-optimization", "game optimizations");
     parser.addToggleOption("audio-on-host", "audio on host PC");
     parser.addToggleOption("frame-pacing", "frame pacing");
+    parser.addValueOption("screen", "screen number (1 is the primary screen)");
+    parser.addToggleOption("mute-audio", "muted audio for the whole session");
     parser.addToggleOption("mute-on-focus-loss", "mute audio when Moonlight window loses focus");
     parser.addToggleOption("background-gamepad", "background gamepad input");
     parser.addToggleOption("reverse-scroll-direction", "inverted scroll direction");
@@ -466,6 +468,14 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
 
     // Resolve --frame-pacing and --no-frame-pacing options
     preferences->framePacing = parser.getToggleOptionValue("frame-pacing", preferences->framePacing);
+
+    // Resolve --screen option
+    if (parser.isSet("screen")) {
+        preferences->targetScreen = parser.getIntOption("screen");
+    }
+
+    // Resolve --mute-audio and --no-mute-audio options
+    preferences->muteAudio = parser.getToggleOptionValue("mute-audio", preferences->muteAudio);
 
     // Resolve --mute-on-focus-loss and --no-mute-on-focus-loss options
     preferences->muteOnFocusLoss = parser.getToggleOptionValue("mute-on-focus-loss", preferences->muteOnFocusLoss);

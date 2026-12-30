@@ -190,6 +190,10 @@ public:
     bool enableMicrophone;
     bool enableCameras;
     bool pauseWhenMinimized;
+
+    // Command line only, never saved
+    int targetScreen = 0; // 1 is the primary screen, 0 lets Moonlight choose
+    bool muteAudio = false;
     bool backgroundGamepad;
     bool reverseScrollDirection;
     bool swapFaceButtons;
