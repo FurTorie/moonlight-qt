@@ -10,6 +10,7 @@
 #include "video/decoder.h"
 #include "audio/renderers/renderer.h"
 #include "video/overlaymanager.h"
+#include "video/statsoverlay.h"
 
 #ifdef HAVE_CLIENT_DEVICES
 #include "devices/cameras.h"
@@ -119,6 +120,11 @@ public:
     static Session* get()
     {
         return s_ActiveSession;
+    }
+
+    StatsOverlay& getStatsOverlay()
+    {
+        return m_StatsOverlay;
     }
 
     Overlay::OverlayManager& getOverlayManager()
@@ -305,6 +311,7 @@ private:
     Uint32 m_DropAudioEndTime;
 
     Overlay::OverlayManager m_OverlayManager;
+    StatsOverlay m_StatsOverlay {m_OverlayManager};
 
     static CONNECTION_LISTENER_CALLBACKS k_ConnCallbacks;
     static Session* s_ActiveSession;

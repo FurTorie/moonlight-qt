@@ -1,5 +1,6 @@
 #include "overlaymanager.h"
 #include "path.h"
+#include "statsoverlay.h"
 
 using namespace Overlay;
 
@@ -94,9 +95,14 @@ void OverlayManager::setOverlayState(OverlayType type, bool enabled)
 {
     bool stateChanged = m_Overlays[type].enabled != enabled;
 
+    std::lock_guard<std::recursive_mutex> lock(m_RendererLock);
     m_Overlays[type].enabled = enabled;
 
     if (stateChanged) {
+        if (type == OverlayDebug) {
+            // The next measurement brings a new one
+            m_StatsImage = QImage();
+        }
         if (!enabled) {
             // Set the text to empty string on disable
             m_Overlays[type].text[0] = 0;
@@ -113,12 +119,59 @@ SDL_Color OverlayManager::getOverlayColor(OverlayType type)
 
 void OverlayManager::setOverlayRenderer(IOverlayRenderer* renderer)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_RendererLock);
     m_Renderer = renderer;
+}
+
+void OverlayManager::setStatsImage(const QImage& image)
+{
+    std::lock_guard<std::recursive_mutex> lock(m_RendererLock);
+    m_StatsImage = image.convertToFormat(QImage::Format_ARGB32);
+    setOverlayTextUpdated(OverlayDebug);
+}
+
+void OverlayManager::setStatsPosition(int position, int margin)
+{
+    m_StatsPosition = position;
+    m_StatsMargin = margin;
+}
+
+SDL_Point OverlayManager::getOverlayOrigin(OverlayType type, int width, int height, int screenWidth, int screenHeight)
+{
+    if (type == OverlayDebug) {
+        const QPoint origin = StatsPainter::place(m_StatsPosition, QSize(width, height), QSize(screenWidth, screenHeight), m_StatsMargin);
+        return {origin.x(), origin.y()};
+    }
+    // Bottom left
+    return {0, SDL_max(0, screenHeight - height)};
+}
+
+static SDL_Surface* createSurface(const QImage& image)
+{
+    if (image.isNull()) {
+        return nullptr;
+    }
+    SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, image.width(), image.height(), 32, SDL_PIXELFORMAT_ARGB8888);
+    if (surface != nullptr) {
+        for (int y = 0; y < image.height(); y++) {
+            memcpy((char*)surface->pixels + y * surface->pitch, image.constScanLine(y), image.width() * 4);
+        }
+    }
+    return surface;
 }
 
 void OverlayManager::notifyOverlayUpdated(OverlayType type)
 {
+    std::lock_guard<std::recursive_mutex> lock(m_RendererLock);
     if (m_Renderer == nullptr) {
+        return;
+    }
+
+    if (type == OverlayDebug) {
+        SDL_Surface* previous = (SDL_Surface*)SDL_AtomicSetPtr((void**)&m_Overlays[type].surface,
+                                                               m_Overlays[type].enabled ? createSurface(m_StatsImage) : nullptr);
+        m_Renderer->notifyOverlayUpdated(type);
+        SDL_FreeSurface(previous);
         return;
     }
 

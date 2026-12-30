@@ -2081,8 +2081,21 @@ void Session::exec()
     // Start rich presence to indicate we're in game
     RichPresenceManager presence(*m_Preferences, m_App.name);
 
-    // Toggle the stats overlay if requested by the user
-    m_OverlayManager.setOverlayState(Overlay::OverlayDebug, m_Preferences->showPerformanceOverlay);
+    // Show the performance overlay if the user wants it on this screen
+    {
+        QString screenName;
+        SDL_Rect bounds = {};
+        if (SDL_GetDisplayBounds(SDL_max(0, SDL_GetWindowDisplayIndex(m_Window)), &bounds) == 0) {
+            const auto screens = QGuiApplication::screens();
+            for (const QScreen* screen : screens) {
+                // Qt scales the size but not the position
+                if (screen->geometry().topLeft() == QPoint(bounds.x, bounds.y)) {
+                    screenName = screen->name();
+                }
+            }
+        }
+        m_StatsOverlay.start(m_Preferences, screenName, bounds.w);
+    }
 
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();

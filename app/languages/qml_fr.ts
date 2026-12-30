@@ -1260,6 +1260,314 @@
         <source>Automatically detect blocked connections (Recommended)</source>
         <translation>Détecter automatiquement les connexions bloquées (recommandé)</translation>
     </message>
+    <message>
+        <source>Quality</source>
+        <translation>Qualité</translation>
+    </message>
+    <message>
+        <source>Picture on screen</source>
+        <translation>Affichage de l&apos;image</translation>
+    </message>
+    <message>
+        <source>Smoothness</source>
+        <translation>Fluidité</translation>
+    </message>
+    <message>
+        <source>Decoding</source>
+        <translation>Décodage</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Son</translation>
+    </message>
+    <message>
+        <source>Microphone and webcams</source>
+        <translation>Micro et webcams</translation>
+    </message>
+    <message>
+        <source>Mouse</source>
+        <translation>Souris</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>Clavier</translation>
+    </message>
+    <message>
+        <source>Touchscreen</source>
+        <translation>Écran tactile</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Général</translation>
+    </message>
+    <message>
+        <source>Control the mouse</source>
+        <translation>Contrôler la souris</translation>
+    </message>
+    <message>
+        <source>During a stream</source>
+        <translation>Pendant le stream</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>Application</translation>
+    </message>
+    <message>
+        <source>Finding PCs</source>
+        <translation>Recherche des PC</translation>
+    </message>
+    <message>
+        <source>latency stutter tearing</source>
+        <translation>latence saccades déchirure image fluidité</translation>
+    </message>
+    <message>
+        <source>latency</source>
+        <translation>latence</translation>
+    </message>
+    <message>
+        <source>camera</source>
+        <translation>caméra</translation>
+    </message>
+    <message>
+        <source>statistics fps performance</source>
+        <translation>statistiques fps performances overlay</translation>
+    </message>
+    <message>
+        <source>corner</source>
+        <translation>coin emplacement position</translation>
+    </message>
+    <message>
+        <source>transparency</source>
+        <translation>transparence transparent</translation>
+    </message>
+    <message>
+        <source>Performance overlay</source>
+        <translation>Statistiques à l’écran</translation>
+    </message>
+    <message>
+        <source>Quick choice</source>
+        <translation>Choix rapide</translation>
+    </message>
+    <message>
+        <source>FPS only</source>
+        <translation>FPS seulement</translation>
+    </message>
+    <message>
+        <source>Essential</source>
+        <translation>Essentiel</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>Ordinateur</translation>
+    </message>
+    <message>
+        <source>Everything</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Position on each screen</source>
+        <translation>Position sur chaque écran</translation>
+    </message>
+    <message>
+        <source>Click where you want the statistics. Each screen shows its own.</source>
+        <translation>Cliquer là où les statistiques doivent apparaître. Chaque écran affiche les siennes.</translation>
+    </message>
+    <message>
+        <source>Gather the statistics of all screens in each overlay</source>
+        <translation>Réunir les statistiques de tous les écrans dans chaque affichage</translation>
+    </message>
+    <message>
+        <source>Useful with a single overlay: it shows one column per screen when you stream several at once.</source>
+        <translation>Pratique avec un seul affichage : il montre une colonne par écran quand plusieurs sont utilisés en même temps.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Apparence</translation>
+    </message>
+    <message>
+        <source>Preview in real size</source>
+        <translation>Aperçu en taille réelle</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Disposition</translation>
+    </message>
+    <message>
+        <source>List</source>
+        <translation>Liste</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <translation>Barre</translation>
+    </message>
+    <message>
+        <source>Text size: %1</source>
+        <translation>Taille du texte : %1</translation>
+    </message>
+    <message>
+        <source>Background opacity: %1 %</source>
+        <translation>Opacité du fond : %1 %</translation>
+    </message>
+    <message>
+        <source>Text opacity: %1 %</source>
+        <translation>Opacité du texte : %1 %</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>Smoothness statistics</source>
+        <translation>Fluidité</translation>
+    </message>
+    <message>
+        <source>Latency statistics</source>
+        <translation>Latence</translation>
+    </message>
+    <message>
+        <source>Stream statistics</source>
+        <translation>Stream</translation>
+    </message>
+    <message>
+        <source>Statistics of this computer</source>
+        <translation>Cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Frames per second (FPS)</source>
+        <translation>Images par seconde (FPS)</translation>
+    </message>
+    <message>
+        <source>FPS graph over one minute</source>
+        <translation>Courbe des FPS sur une minute</translation>
+    </message>
+    <message>
+        <source>Frames received from the PC</source>
+        <translation>Images reçues du PC</translation>
+    </message>
+    <message>
+        <source>Frames lost on the network</source>
+        <translation>Images perdues sur le réseau</translation>
+    </message>
+    <message>
+        <source>Frames skipped because they came too late</source>
+        <translation>Images sautées car arrivées trop tard</translation>
+    </message>
+    <message>
+        <source>Total latency (estimate)</source>
+        <translation>Latence totale (estimation)</translation>
+    </message>
+    <message>
+        <source>Capture and encoding on the host PC</source>
+        <translation>Capture et encodage sur le PC distant</translation>
+    </message>
+    <message>
+        <source>Network round trip</source>
+        <translation>Aller-retour réseau</translation>
+    </message>
+    <message>
+        <source>Decoding time</source>
+        <translation>Temps de décodage</translation>
+    </message>
+    <message>
+        <source>Waiting time before display</source>
+        <translation>Attente avant l&apos;affichage</translation>
+    </message>
+    <message>
+        <source>Display time</source>
+        <translation>Temps d&apos;affichage</translation>
+    </message>
+    <message>
+        <source>Actual bitrate</source>
+        <translation>Débit réel</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>Résolution</translation>
+    </message>
+    <message>
+        <source>Codec</source>
+        <translation>Codec</translation>
+    </message>
+    <message>
+        <source>Processor load (CPU)</source>
+        <translation>Processeur (CPU)</translation>
+    </message>
+    <message>
+        <source>Graphics card load (GPU)</source>
+        <translation>Carte graphique (GPU)</translation>
+    </message>
+    <message>
+        <source>Memory in use (RAM)</source>
+        <translation>Mémoire utilisée (RAM)</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Resolution, bitrate, HDR</source>
+        <translation>Résolution, débit, HDR</translation>
+    </message>
+    <message>
+        <source>Smoothness and latency</source>
+        <translation>Fluidité et latence</translation>
+    </message>
+    <message>
+        <source>V-Sync, frame pacing, decoder</source>
+        <translation>V-Sync, rythme des images, décodeur</translation>
+    </message>
+    <message>
+        <source>Sound, mic and webcams</source>
+        <translation>Son, micro et webcams</translation>
+    </message>
+    <message>
+        <source>Surround sound, microphone, webcams</source>
+        <translation>Son surround, micro, webcams</translation>
+    </message>
+    <message>
+        <source>Statistics</source>
+        <translation>Statistiques</translation>
+    </message>
+    <message>
+        <source>FPS, latency, position, transparency</source>
+        <translation>FPS, latence, position, transparence</translation>
+    </message>
+    <message>
+        <source>Mouse and keyboard</source>
+        <translation>Souris et clavier</translation>
+    </message>
+    <message>
+        <source>Remote desktop, shortcuts, touch</source>
+        <translation>Bureau à distance, raccourcis, tactile</translation>
+    </message>
+    <message>
+        <source>Gamepad</source>
+        <translation>Manette</translation>
+    </message>
+    <message>
+        <source>Buttons, mouse control</source>
+        <translation>Boutons, contrôle de la souris</translation>
+    </message>
+    <message>
+        <source>Stream, language, network</source>
+        <translation>Stream, langue, réseau</translation>
+    </message>
+    <message>
+        <source>Search settings</source>
+        <translation>Rechercher un réglage</translation>
+    </message>
+    <message>
+        <source>No matching setting</source>
+        <translation>Aucun réglage trouvé</translation>
+    </message>
 </context>
 <context>
     <name>StreamSegue</name>
@@ -1431,6 +1739,127 @@
     <message>
         <source>The host PC did not answer: %1</source>
         <translation>Le PC hôte n&apos;a pas répondu : %1</translation>
+    </message>
+</context>
+<context>
+    <name>StatsPositionPicker</name>
+    <message>
+        <source>Show on %1</source>
+        <translation>Afficher sur : %1</translation>
+    </message>
+    <message>
+        <source>Show on this screen</source>
+        <translation>Afficher sur cet écran</translation>
+    </message>
+    <message>
+        <source>Top left</source>
+        <translation>En haut à gauche</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>En haut</translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation>En haut à droite</translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation>En bas à gauche</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>En bas</translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation>En bas à droite</translation>
+    </message>
+</context>
+<context>
+    <name>StatsOverlay</name>
+    <message>
+        <source>FPS</source>
+        <translation>FPS</translation>
+    </message>
+    <message>
+        <source>Received</source>
+        <translation>Reçues</translation>
+    </message>
+    <message>
+        <source>Latency</source>
+        <translation>Latence</translation>
+    </message>
+    <message>
+        <source>Host PC</source>
+        <translation>PC distant</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Réseau</translation>
+    </message>
+    <message>
+        <source>Decoding</source>
+        <translation>Décodage</translation>
+    </message>
+    <message>
+        <source>Queue</source>
+        <translation>Attente</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <source>Lost</source>
+        <translation>Perdues</translation>
+    </message>
+    <message>
+        <source>Skipped</source>
+        <translation>Sautées</translation>
+    </message>
+    <message>
+        <source>Bitrate</source>
+        <translation>Débit</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Image</translation>
+    </message>
+    <message>
+        <source>Codec</source>
+        <translation>Codec</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>CPU</translation>
+    </message>
+    <message>
+        <source>GPU</source>
+        <translation>GPU</translation>
+    </message>
+    <message>
+        <source>RAM</source>
+        <translation>RAM</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>Screen %1</source>
+        <translation>Écran %1</translation>
+    </message>
+</context>
+<context>
+    <name>StreamingPreferences</name>
+    <message>
+        <source>Screen %1</source>
+        <translation>Écran %1</translation>
     </message>
 </context>
 </TS>

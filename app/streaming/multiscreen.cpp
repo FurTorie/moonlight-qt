@@ -7,6 +7,7 @@
 #include "backend/identitymanager.h"
 #include "backend/nvhttp.h"
 #include "path.h"
+#include "video/statsoverlay.h"
 #include "SDL_compat.h"
 
 #include <QAbstractNativeEventFilter>
@@ -146,7 +147,7 @@ QVariantList ScreenGroup::screens() const
         const auto& screen = found[i];
         list.append(QVariantMap {
             {"index", i},
-            {"name", screen.primary ? tr("%1 (main screen)").arg(screen.name) : screen.name},
+            {"name", screen.primary ? tr("%1 (main screen)").arg(StreamingPreferences::screenLabel(screen.name)) : StreamingPreferences::screenLabel(screen.name)},
             {"details", QString("%1 x %2, %3 Hz").arg(screen.geometry.width()).arg(screen.geometry.height()).arg(screen.refreshRate)},
         });
     }
@@ -270,6 +271,15 @@ void ScreenGroup::handleOutput(int index)
             continue;
         }
         const auto message = line.mid(sizeof(MESSAGE_PREFIX) - 1);
+        if (message.startsWith("stats ")) {
+            const QByteArray command = "stats " + QByteArray::number(index) + message.mid(5) + '\n';
+            for (int other = 0; other < (int)m_Children.size(); other++) {
+                if (other != index && m_Children[other].started && m_Children[other].process) {
+                    m_Children[other].process->write(command);
+                }
+            }
+            continue;
+        }
         qInfo() << "Screen" << index << message;
         if (message == "started" && !child.started) {
             child.started = true;
@@ -422,6 +432,9 @@ void start()
                 else if (command == "restore") {
                     pushEvent(SDL_USEREVENT, SDL_CODE_RESTORE);
                 }
+                else if (command.startsWith("stats ")) {
+                    StatsOverlay::receive(command.mid(6));
+                }
                 else if (command == "quit") {
                     goto Quit;
                 }
@@ -438,6 +451,11 @@ void start()
 void reportStarted()
 {
     report("started");
+}
+
+void reportStats(const QByteArray& stats)
+{
+    report(("stats " + stats).constData());
 }
 
 void reportMinimized(bool minimized)

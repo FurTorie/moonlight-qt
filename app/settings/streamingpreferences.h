@@ -120,6 +120,51 @@ public:
     };
     Q_ENUM(CaptureSysKeysMode);
 
+    /// Contents of the performance overlay, as flags
+    enum StatsElement
+    {
+        SE_FPS = 0x1,
+        SE_GRAPH = 0x2,
+        SE_RECEIVED = 0x4,
+        SE_LATENCY = 0x8,
+        SE_HOST = 0x10,
+        SE_NETWORK = 0x20,
+        SE_DECODE = 0x40,
+        SE_QUEUE = 0x80,
+        SE_RENDER = 0x100,
+        SE_LOST = 0x200,
+        SE_SKIPPED = 0x400,
+        SE_BITRATE = 0x800,
+        SE_RESOLUTION = 0x1000,
+        SE_CODEC = 0x2000,
+        SE_CPU = 0x4000,
+        SE_GPU = 0x8000,
+        SE_MEMORY = 0x10000,
+        SE_BATTERY = 0x20000,
+        SE_CLOCK = 0x40000,
+    };
+    Q_ENUM(StatsElement);
+
+    enum StatsPosition
+    {
+        SP_HIDDEN = -1,
+        SP_TOP_LEFT,
+        SP_TOP,
+        SP_TOP_RIGHT,
+        SP_BOTTOM_LEFT,
+        SP_BOTTOM,
+        SP_BOTTOM_RIGHT,
+    };
+    Q_ENUM(StatsPosition);
+
+    Q_PROPERTY(int statsElements MEMBER statsElements NOTIFY statsChanged)
+    Q_PROPERTY(bool statsHorizontal MEMBER statsHorizontal NOTIFY statsChanged)
+    Q_PROPERTY(bool statsAllScreens MEMBER statsAllScreens NOTIFY statsChanged)
+    Q_PROPERTY(int statsFontSize MEMBER statsFontSize NOTIFY statsChanged)
+    Q_PROPERTY(int statsBackgroundOpacity MEMBER statsBackgroundOpacity NOTIFY statsChanged)
+    Q_PROPERTY(int statsTextOpacity MEMBER statsTextOpacity NOTIFY statsChanged)
+    Q_PROPERTY(QString statsColor MEMBER statsColor NOTIFY statsChanged)
+
     Q_PROPERTY(int width MEMBER width NOTIFY displayModeChanged)
     Q_PROPERTY(int height MEMBER height NOTIFY displayModeChanged)
     Q_PROPERTY(int fps MEMBER fps NOTIFY displayModeChanged)
@@ -164,6 +209,15 @@ public:
 
     Q_INVOKABLE bool retranslate();
 
+    /// Screens of this computer. Each has "name", "label", "width" and "height".
+    Q_INVOKABLE QVariantList statsScreens() const;
+    /// Where the performance overlay goes on the screen with this QScreen name
+    Q_INVOKABLE int statsPosition(const QString& screen) const;
+    Q_INVOKABLE void setStatsPosition(const QString& screen, int position);
+
+    /// Windows has no real name for some screens, such as those of laptops
+    static QString screenLabel(const QString& name);
+
     // Directly accessible members for preferences
     int width;
     int height;
@@ -186,6 +240,14 @@ public:
     bool gamepadMouse;
     bool detectNetworkBlocking;
     bool showPerformanceOverlay;
+    int statsElements;
+    bool statsHorizontal;
+    bool statsAllScreens;
+    int statsFontSize;
+    int statsBackgroundOpacity;
+    int statsTextOpacity;
+    QString statsColor;
+    QVariantMap statsPositions; // By screen name
     bool swapMouseButtons;
     bool muteOnFocusLoss;
     bool enableMicrophone;
@@ -241,6 +303,7 @@ signals:
     void gamepadMouseChanged();
     void detectNetworkBlockingChanged();
     void showPerformanceOverlayChanged();
+    void statsChanged();
     void mouseButtonsChanged();
     void muteOnFocusLossChanged();
     void enableMicrophoneChanged();

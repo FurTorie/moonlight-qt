@@ -933,6 +933,7 @@ int main(int argc, char *argv[])
 
     // Register our C++ types for QML
     qmlRegisterType<ComputerModel>("ComputerModel", 1, 0, "ComputerModel");
+    qmlRegisterType<StatsPreview>("StatsPreview", 1, 0, "StatsPreview");
     qmlRegisterType<AppModel>("AppModel", 1, 0, "AppModel");
     qmlRegisterUncreatableType<ScreenGroup>("ScreenGroup", 1, 0, "ScreenGroup", "ScreenGroup cannot be created from QML");
     qmlRegisterUncreatableType<Session>("Session", 1, 0, "Session", "Session cannot be created from QML");

@@ -95,6 +95,8 @@ bool isActive();
 
 void reportStarted();
 void reportMinimized(bool minimized);
+/// Measurements for the performance overlay of the other screens
+void reportStats(const QByteArray& stats);
 
 /// Asks the group to end. Works at any time, unlike an SDL event.
 constexpr int SDL_CODE_MINIMIZE = 120;

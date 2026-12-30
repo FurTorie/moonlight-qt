@@ -4,6 +4,10 @@
         <file>gui/PcView.qml</file>
         <file>gui/AppView.qml</file>
         <file>gui/SettingsView.qml</file>
+        <file>gui/ChoiceButton.qml</file>
+        <file>gui/SettingsGroup.qml</file>
+        <file>gui/SettingsItem.qml</file>
+        <file>gui/StatsPositionPicker.qml</file>
         <file>gui/StreamSegue.qml</file>
         <file>gui/ScreenGroupSegue.qml</file>
         <file>gui/GamepadMapper.qml</file>

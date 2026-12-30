@@ -6,6 +6,7 @@
 
 #include "../bandwidth.h"
 #include "decoder.h"
+#include "statsoverlay.h"
 #include "ffmpeg-renderers/renderer.h"
 #include "ffmpeg-renderers/pacer/pacer.h"
 
@@ -49,6 +50,10 @@ private:
                                 PDECODER_PARAMETERS params,
                                 TestMode testMode,
                                 bool useAlternateFrontend);
+
+    const char* codecName();
+
+    StreamStats summarizeVideoStats(const VIDEO_STATS& stats);
 
     void stringifyVideoStats(VIDEO_STATS& stats, char* output, int length);
 

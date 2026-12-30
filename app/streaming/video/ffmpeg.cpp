@@ -802,14 +802,9 @@ void FFmpegVideoDecoder::addVideoStats(VIDEO_STATS& src, VIDEO_STATS& dst)
     dst.renderedFps     = (double)dst.renderedFrames / timeDiffSecs;
 }
 
-void FFmpegVideoDecoder::stringifyVideoStats(VIDEO_STATS& stats, char* output, int length)
+const char* FFmpegVideoDecoder::codecName()
 {
-    int offset = 0;
     const char* codecString;
-    int ret;
-
-    // Start with an empty string
-    output[offset] = 0;
 
     switch (m_VideoFormat)
     {
@@ -878,6 +873,51 @@ void FFmpegVideoDecoder::stringifyVideoStats(VIDEO_STATS& stats, char* output, i
         codecString = "UNKNOWN";
         break;
     }
+
+    return codecString;
+}
+
+StreamStats FFmpegVideoDecoder::summarizeVideoStats(const VIDEO_STATS& stats)
+{
+    StreamStats summary;
+    summary.displayedFps = stats.renderedFps;
+    summary.receivedFps = stats.receivedFps;
+    summary.megabits = m_BwTracker.GetAverageMbps();
+    summary.codec = codecName();
+    if (m_VideoDecoderCtx != nullptr) {
+        summary.width = m_VideoDecoderCtx->width;
+        summary.height = m_VideoDecoderCtx->height;
+    }
+    if (stats.framesWithHostProcessingLatency > 0) {
+        summary.hostMs = stats.totalHostProcessingLatency / 10.0 / stats.framesWithHostProcessingLatency;
+    }
+    if (stats.lastRtt != 0) {
+        summary.networkMs = stats.lastRtt;
+    }
+    if (stats.totalFrames > 0) {
+        summary.lostPercent = stats.networkDroppedFrames * 100.0 / stats.totalFrames;
+    }
+    if (stats.decodedFrames > 0) {
+        summary.decodeMs = stats.totalDecodeTimeUs / 1000.0 / stats.decodedFrames;
+        summary.skippedPercent = stats.pacerDroppedFrames * 100.0 / stats.decodedFrames;
+    }
+    if (stats.renderedFrames > 0) {
+        summary.queueMs = stats.totalPacerTimeUs / 1000.0 / stats.renderedFrames;
+        summary.renderMs = stats.totalRenderTimeUs / 1000.0 / stats.renderedFrames;
+    }
+    return summary;
+}
+
+void FFmpegVideoDecoder::stringifyVideoStats(VIDEO_STATS& stats, char* output, int length)
+{
+    int offset = 0;
+    const char* codecString;
+    int ret;
+
+    // Start with an empty string
+    output[offset] = 0;
+
+    codecString = codecName();
 
     if (stats.receivedFps > 0) {
         if (m_VideoDecoderCtx != nullptr) {
@@ -2121,15 +2161,12 @@ int FFmpegVideoDecoder::submitDecodeUnit(PDECODE_UNIT du)
     // Flip stats windows roughly every second
     if (LiGetMicroseconds() > m_ActiveWndVideoStats.measurementStartUs + 1000000) {
         // Update overlay stats if it's enabled
-        if (Session::get()->getOverlayManager().isOverlayEnabled(Overlay::OverlayDebug)) {
+        if (Session::get()->getStatsOverlay().isWanted()) {
             VIDEO_STATS lastTwoWndStats = {};
             addVideoStats(m_LastWndVideoStats, lastTwoWndStats);
             addVideoStats(m_ActiveWndVideoStats, lastTwoWndStats);
 
-            stringifyVideoStats(lastTwoWndStats,
-                                Session::get()->getOverlayManager().getOverlayText(Overlay::OverlayDebug),
-                                Session::get()->getOverlayManager().getOverlayMaxTextLength());
-            Session::get()->getOverlayManager().setOverlayTextUpdated(Overlay::OverlayDebug);
+            Session::get()->getStatsOverlay().submit(summarizeVideoStats(lastTwoWndStats));
         }
 
         // Accumulate these values into the global stats

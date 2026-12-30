@@ -4,6 +4,8 @@
 #include <QSettings>
 #include <QTranslator>
 #include <QCoreApplication>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QLocale>
 #include <QReadWriteLock>
 #include <QtMath>
@@ -43,6 +45,14 @@
 #define SER_PACKETSIZE "packetsize"
 #define SER_DETECTNETBLOCKING "detectnetblocking"
 #define SER_SHOWPERFOVERLAY "showperfoverlay"
+#define SER_STATSELEMENTS "statselements"
+#define SER_STATSHORIZONTAL "statshorizontal"
+#define SER_STATSALLSCREENS "statsallscreens"
+#define SER_STATSFONTSIZE "statsfontsize"
+#define SER_STATSBACKGROUND "statsbackground"
+#define SER_STATSTEXTOPACITY "statstextopacity"
+#define SER_STATSCOLOR "statscolor"
+#define SER_STATSPOSITIONS "statspositions"
 #define SER_SWAPMOUSEBUTTONS "swapmousebuttons"
 #define SER_MUTEONFOCUSLOSS "muteonfocusloss"
 #define SER_MICROPHONE "clientmicrophone"
@@ -147,6 +157,14 @@ void StreamingPreferences::reload()
     gamepadMouse = settings.value(SER_GAMEPADMOUSE, true).toBool();
     detectNetworkBlocking = settings.value(SER_DETECTNETBLOCKING, true).toBool();
     showPerformanceOverlay = settings.value(SER_SHOWPERFOVERLAY, false).toBool();
+    statsElements = settings.value(SER_STATSELEMENTS, SE_FPS | SE_GRAPH | SE_LATENCY | SE_NETWORK | SE_LOST | SE_BITRATE).toInt();
+    statsHorizontal = settings.value(SER_STATSHORIZONTAL, false).toBool();
+    statsAllScreens = settings.value(SER_STATSALLSCREENS, false).toBool();
+    statsFontSize = settings.value(SER_STATSFONTSIZE, 20).toInt();
+    statsBackgroundOpacity = settings.value(SER_STATSBACKGROUND, 50).toInt();
+    statsTextOpacity = settings.value(SER_STATSTEXTOPACITY, 100).toInt();
+    statsColor = settings.value(SER_STATSCOLOR, "#7ec8ff").toString();
+    statsPositions = settings.value(SER_STATSPOSITIONS).toMap();
     packetSize = settings.value(SER_PACKETSIZE, 0).toInt();
     swapMouseButtons = settings.value(SER_SWAPMOUSEBUTTONS, false).toBool();
     muteOnFocusLoss = settings.value(SER_MUTEONFOCUSLOSS, false).toBool();
@@ -351,6 +369,14 @@ void StreamingPreferences::save()
     settings.setValue(SER_PACKETSIZE, packetSize);
     settings.setValue(SER_DETECTNETBLOCKING, detectNetworkBlocking);
     settings.setValue(SER_SHOWPERFOVERLAY, showPerformanceOverlay);
+    settings.setValue(SER_STATSELEMENTS, statsElements);
+    settings.setValue(SER_STATSHORIZONTAL, statsHorizontal);
+    settings.setValue(SER_STATSALLSCREENS, statsAllScreens);
+    settings.setValue(SER_STATSFONTSIZE, statsFontSize);
+    settings.setValue(SER_STATSBACKGROUND, statsBackgroundOpacity);
+    settings.setValue(SER_STATSTEXTOPACITY, statsTextOpacity);
+    settings.setValue(SER_STATSCOLOR, statsColor);
+    settings.setValue(SER_STATSPOSITIONS, statsPositions);
     settings.setValue(SER_AUDIOCFG, static_cast<int>(audioConfig));
     settings.setValue(SER_HDR, enableHdr);
     settings.setValue(SER_YUV444, enableYUV444);
@@ -371,6 +397,39 @@ void StreamingPreferences::save()
     settings.setValue(SER_SWAPFACEBUTTONS, swapFaceButtons);
     settings.setValue(SER_CAPTURESYSKEYS, captureSysKeysMode);
     settings.setValue(SER_KEEPAWAKE, keepAwake);
+}
+
+QString StreamingPreferences::screenLabel(const QString& name)
+{
+    static const QString prefix = QStringLiteral("\\\\.\\DISPLAY");
+    return name.startsWith(prefix) ? tr("Screen %1").arg(name.mid(prefix.size())) : name;
+}
+
+QVariantList StreamingPreferences::statsScreens() const
+{
+    QVariantList list;
+    const auto screens = QGuiApplication::screens();
+    for (const QScreen* screen : screens) {
+        const QSize size = screen->size() * screen->devicePixelRatio();
+        list.append(QVariantMap {
+            {"name", screen->name()},
+            {"label", screenLabel(screen->name())},
+            {"width", size.width()},
+            {"height", size.height()},
+        });
+    }
+    return list;
+}
+
+int StreamingPreferences::statsPosition(const QString& screen) const
+{
+    return qBound((int)SP_HIDDEN, statsPositions.value(screen, SP_TOP_LEFT).toInt(), (int)SP_BOTTOM_RIGHT);
+}
+
+void StreamingPreferences::setStatsPosition(const QString& screen, int position)
+{
+    statsPositions[screen] = position;
+    emit statsChanged();
 }
 
 int StreamingPreferences::getDefaultBitrate(int width, int height, int fps, bool yuv444)
