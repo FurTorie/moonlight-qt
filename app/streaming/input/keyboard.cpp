@@ -162,6 +162,18 @@ void SdlInputHandler::performSpecialKeyCombo(KeyCombo combo)
         SDL_PushEvent(&quitExitEvent);
         break;
 
+    case KeyComboToggleMicrophone:
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    "Detected microphone toggle combo");
+        Session::s_ActiveSession->toggleMicrophone();
+        break;
+
+    case KeyComboToggleCameras:
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    "Detected camera toggle combo");
+        Session::s_ActiveSession->toggleCameras();
+        break;
+
     case KeyComboToggleKeyboardGrab:
         SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
                     "Detected keyboard grab toggle combo");

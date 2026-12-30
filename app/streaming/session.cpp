@@ -28,6 +28,11 @@
 #define SDL_CODE_GAMECONTROLLER_SET_MOTION_EVENT_STATE 103
 #define SDL_CODE_GAMECONTROLLER_SET_CONTROLLER_LED 104
 #define SDL_CODE_GAMECONTROLLER_SET_ADAPTIVE_TRIGGERS 105
+#define SDL_CODE_MICROPHONE_FAILED 106
+#define SDL_CODE_CAMERAS_FAILED 107
+#define SDL_CODE_HIDE_MESSAGE 108
+
+#define MESSAGE_DURATION_MS 3000
 
 #include <openssl/rand.h>
 
@@ -1288,6 +1293,12 @@ private:
         // LiStartConnection() and LiStopConnection().
         SDL_assert(m_Session->m_VideoDecoder == nullptr);
 
+#ifdef HAVE_CLIENT_DEVICES
+        // Nothing may use the connection once it is being torn down
+        m_Session->m_Cameras.reset();
+        m_Session->m_Microphone.reset();
+#endif
+
         // Finish cleanup of the connection state
         LiStopConnection();
 
@@ -1500,6 +1511,108 @@ void Session::updateOptimalWindowDisplayMode()
     }
 
     SDL_SetWindowDisplayMode(m_Window, &bestMode);
+}
+
+static void pushUserEvent(int code, int value = 0)
+{
+    SDL_Event event = {};
+    event.type = SDL_USEREVENT;
+    event.user.code = code;
+    event.user.data1 = (void*)(intptr_t)value;
+    SDL_PushEvent(&event);
+}
+
+void Session::showMessage(const QString& text)
+{
+    if (m_MouseEmulationRefCount > 0) {
+        // Mouse emulation is already using the overlay
+        return;
+    }
+
+    m_OverlayManager.updateOverlayText(Overlay::OverlayStatusUpdate, text.toUtf8().constData());
+    m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, true);
+    SDL_AddTimer(MESSAGE_DURATION_MS, [](Uint32, void* id) -> Uint32 {
+        pushUserEvent(SDL_CODE_HIDE_MESSAGE, (int)(intptr_t)id);
+        return 0;
+    }, (void*)(intptr_t)++m_MessageId);
+}
+
+void Session::hideMessage(int id)
+{
+    if (id == m_MessageId && m_MouseEmulationRefCount == 0) {
+        m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, false);
+    }
+}
+
+void Session::startDevices()
+{
+#ifdef HAVE_CLIENT_DEVICES
+    m_Microphone = std::make_unique<Microphone>([] { pushUserEvent(SDL_CODE_MICROPHONE_FAILED); });
+
+    CameraProtocol::Key key;
+    static_assert(sizeof(m_StreamConfig.remoteInputAesKey) == sizeof(key), "Unexpected session key size");
+    memcpy(key.data(), m_StreamConfig.remoteInputAesKey, sizeof(key));
+    m_Cameras = std::make_unique<Cameras>(m_Computer->activeAddress.address().toStdString(),
+                                          m_Computer->activeAddress.port(),
+                                          key,
+                                          [] { pushUserEvent(SDL_CODE_CAMERAS_FAILED); });
+
+    // Stay quiet with hosts that don't have these features
+    if (m_Preferences->enableMicrophone && Microphone::isSupportedByHost()) {
+        toggleMicrophone();
+    }
+    if (m_Preferences->enableCameras && Cameras::isSupportedByHost()) {
+        toggleCameras();
+    }
+#endif
+}
+
+void Session::toggleMicrophone()
+{
+#ifdef HAVE_CLIENT_DEVICES
+    if (m_Microphone->isRunning()) {
+        m_Microphone->stop();
+        showMessage(tr("Microphone muted"));
+    }
+    else if (!Microphone::isSupportedByHost()) {
+        showMessage(tr("This PC does not accept a microphone"));
+    }
+    else {
+        m_Microphone->start();
+        showMessage(tr("Microphone on"));
+    }
+#endif
+}
+
+void Session::toggleCameras()
+{
+#ifdef HAVE_CLIENT_DEVICES
+    if (m_Cameras->isRunning()) {
+        m_Cameras->stop();
+        showMessage(tr("Cameras blocked"));
+    }
+    else if (!Cameras::isSupportedByHost()) {
+        showMessage(tr("This PC does not accept cameras"));
+    }
+    else {
+        m_Cameras->start();
+        showMessage(tr("Cameras ready"));
+    }
+#endif
+}
+
+void Session::setVideoPaused(bool paused)
+{
+    if (paused == m_VideoPaused || (paused && !m_Preferences->pauseWhenMinimized)) {
+        return;
+    }
+
+    // Fails with hosts that don't support it. Video then keeps flowing.
+    if (LiSetVideoPaused(paused) == 0) {
+        m_VideoPaused = paused;
+        SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                    paused ? "Video paused" : "Video resumed");
+    }
 }
 
 void Session::toggleFullscreen()
@@ -1960,6 +2073,8 @@ void Session::exec()
     // Switch to async logging mode when we enter the SDL loop
     StreamUtils::enterAsyncLoggingMode();
 
+    startDevices();
+
     // Hijack this thread to be the SDL main thread. We have to do this
     // because we want to suspend all Qt processing until the stream is over.
     SDL_Event event;
@@ -2036,6 +2151,15 @@ void Session::exec()
                 m_InputHandler->setAdaptiveTriggers((uint16_t)(uintptr_t)event.user.data1,
                                                     (DualSenseOutputReport *)event.user.data2);
                 break;
+            case SDL_CODE_MICROPHONE_FAILED:
+                showMessage(tr("The microphone could not be used"));
+                break;
+            case SDL_CODE_CAMERAS_FAILED:
+                showMessage(tr("The cameras could not be used"));
+                break;
+            case SDL_CODE_HIDE_MESSAGE:
+                hideMessage((int)(intptr_t)event.user.data1);
+                break;
             default:
                 SDL_assert(false);
             }
@@ -2058,6 +2182,13 @@ void Session::exec()
                 break;
             case SDL_WINDOWEVENT_LEAVE:
                 m_InputHandler->notifyMouseLeave();
+                break;
+            case SDL_WINDOWEVENT_MINIMIZED:
+                setVideoPaused(true);
+                break;
+            case SDL_WINDOWEVENT_RESTORED:
+            case SDL_WINDOWEVENT_MAXIMIZED:
+                setVideoPaused(false);
                 break;
             }
 

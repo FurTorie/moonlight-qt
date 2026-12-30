@@ -463,6 +463,38 @@
 <context>
     <name>Session</name>
     <message>
+        <source>Microphone muted</source>
+        <translation>Micro coupé</translation>
+    </message>
+    <message>
+        <source>This PC does not accept a microphone</source>
+        <translation>Ce PC n&apos;accepte pas de micro</translation>
+    </message>
+    <message>
+        <source>Microphone on</source>
+        <translation>Micro activé</translation>
+    </message>
+    <message>
+        <source>Cameras blocked</source>
+        <translation>Webcams bloquées</translation>
+    </message>
+    <message>
+        <source>This PC does not accept cameras</source>
+        <translation>Ce PC n&apos;accepte pas de webcam</translation>
+    </message>
+    <message>
+        <source>Cameras ready</source>
+        <translation>Webcams prêtes</translation>
+    </message>
+    <message>
+        <source>The microphone could not be used</source>
+        <translation>Le micro n&apos;a pas pu être utilisé</translation>
+    </message>
+    <message>
+        <source>The cameras could not be used</source>
+        <translation>Les webcams n&apos;ont pas pu être utilisées</translation>
+    </message>
+    <message>
         <location filename="../streaming/session.cpp" line="104"/>
         <source>No video received from host.</source>
         <translation>Aucune vidéo reçue de l&apos;hôte.</translation>
@@ -666,6 +698,34 @@
 </context>
 <context>
     <name>SettingsView</name>
+    <message>
+        <source>Microphone, webcams and background</source>
+        <translation>Micro, webcams et arrière-plan</translation>
+    </message>
+    <message>
+        <source>Send microphone to the PC</source>
+        <translation>Envoyer le micro au PC</translation>
+    </message>
+    <message>
+        <source>Uses this computer&apos;s microphone on the host PC while streaming. Requires a compatible host. Toggle it at any time with Ctrl+Alt+Shift+N.</source>
+        <translation>Utilise le micro de cet ordinateur sur le PC hôte pendant le stream. Nécessite un hôte compatible. Pour l&apos;activer ou le couper à tout moment : Ctrl+Alt+Maj+N.</translation>
+    </message>
+    <message>
+        <source>Offer webcams to the PC</source>
+        <translation>Proposer les webcams au PC</translation>
+    </message>
+    <message>
+        <source>This computer&apos;s webcams appear on the host PC while streaming. They only turn on while an application there uses them. Requires a compatible host with Windows 11. Toggle it at any time with Ctrl+Alt+Shift+W.</source>
+        <translation>Les webcams de cet ordinateur apparaissent sur le PC hôte pendant le stream. Elles ne s&apos;allument que lorsqu&apos;une application du PC les utilise. Nécessite un hôte compatible sous Windows 11. Pour les autoriser ou les bloquer à tout moment : Ctrl+Alt+Maj+W.</translation>
+    </message>
+    <message>
+        <source>Pause video while the stream is minimized</source>
+        <translation>Mettre l&apos;image en pause quand le stream est réduit</translation>
+    </message>
+    <message>
+        <source>Saves network and battery while the stream window is minimized. Sound continues. Requires a compatible host.</source>
+        <translation>Économise le réseau et la batterie quand la fenêtre du stream est réduite. Le son continue. Nécessite un hôte compatible.</translation>
+    </message>
     <message>
         <location filename="../gui/SettingsView.qml" line="13"/>
         <source>Settings</source>

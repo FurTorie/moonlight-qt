@@ -11,6 +11,11 @@
 #include "audio/renderers/renderer.h"
 #include "video/overlaymanager.h"
 
+#ifdef HAVE_CLIENT_DEVICES
+#include "devices/cameras.h"
+#include "devices/microphone.h"
+#endif
+
 class SupportedVideoFormatList : public QList<int>
 {
 public:
@@ -167,6 +172,19 @@ private:
 
     void toggleFullscreen();
 
+    void startDevices();
+
+    void toggleMicrophone();
+
+    void toggleCameras();
+
+    // Shows a short text over the stream. Main thread only.
+    void showMessage(const QString& text);
+
+    void hideMessage(int id);
+
+    void setVideoPaused(bool paused);
+
     void notifyMouseEmulationMode(bool enabled);
 
     void updateOptimalWindowDisplayMode();
@@ -253,6 +271,12 @@ private:
     NvApp m_App;
     SDL_Window* m_Window;
     IVideoDecoder* m_VideoDecoder;
+#ifdef HAVE_CLIENT_DEVICES
+    std::unique_ptr<Microphone> m_Microphone;
+    std::unique_ptr<Cameras> m_Cameras;
+#endif
+    int m_MessageId = 0;
+    bool m_VideoPaused = false;
     SDL_mutex* m_DecoderLock;
     bool m_AudioDisabled;
     bool m_AudioMuted;

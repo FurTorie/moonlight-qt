@@ -969,6 +969,70 @@ Flickable {
         }
 
         GroupBox {
+            id: devicesGroupBox
+            width: (parent.width - (parent.leftPadding + parent.rightPadding))
+            padding: 12
+            title: "<font color=\"skyblue\">" + qsTr("Microphone, webcams and background") + "</font>"
+            font.pointSize: 12
+
+            Column {
+                anchors.fill: parent
+                spacing: 5
+
+                CheckBox {
+                    id: microphoneCheck
+                    width: parent.width
+                    text: qsTr("Send microphone to the PC")
+                    font.pointSize: 12
+                    visible: Qt.platform.os === "windows"
+                    checked: StreamingPreferences.enableMicrophone
+                    onCheckedChanged: {
+                        StreamingPreferences.enableMicrophone = checked
+                    }
+
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 8000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Uses this computer's microphone on the host PC while streaming. Requires a compatible host. Toggle it at any time with Ctrl+Alt+Shift+N.")
+                }
+
+                CheckBox {
+                    id: camerasCheck
+                    width: parent.width
+                    text: qsTr("Offer webcams to the PC")
+                    font.pointSize: 12
+                    visible: Qt.platform.os === "windows"
+                    checked: StreamingPreferences.enableCameras
+                    onCheckedChanged: {
+                        StreamingPreferences.enableCameras = checked
+                    }
+
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 8000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("This computer's webcams appear on the host PC while streaming. They only turn on while an application there uses them. Requires a compatible host with Windows 11. Toggle it at any time with Ctrl+Alt+Shift+W.")
+                }
+
+                CheckBox {
+                    id: pauseWhenMinimizedCheck
+                    width: parent.width
+                    text: qsTr("Pause video while the stream is minimized")
+                    font.pointSize: 12
+                    visible: SystemProperties.hasDesktopEnvironment
+                    checked: StreamingPreferences.pauseWhenMinimized
+                    onCheckedChanged: {
+                        StreamingPreferences.pauseWhenMinimized = checked
+                    }
+
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 8000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Saves network and battery while the stream window is minimized. Sound continues. Requires a compatible host.")
+                }
+            }
+        }
+
+        GroupBox {
             id: hostSettingsGroupBox
             width: (parent.width - (parent.leftPadding + parent.rightPadding))
             padding: 12

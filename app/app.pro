@@ -392,6 +392,22 @@ win32 {
     HEADERS += streaming/video/ffmpeg-renderers/dxutil.h
 }
 win32:!winrt {
+    message(Microphone and cameras enabled)
+
+    DEFINES += HAVE_CLIENT_DEVICES
+    SOURCES += \
+        streaming/devices/cameraprotocol.cpp \
+        streaming/devices/cameras_win.cpp \
+        streaming/devices/microphone_win.cpp
+
+    HEADERS += \
+        streaming/devices/cameraprotocol.h \
+        streaming/devices/cameras.h \
+        streaming/devices/microphone.h
+
+    LIBS += oleaut32.lib mf.lib mfplat.lib mfreadwrite.lib mfuuid.lib strmiids.lib wmcodecdspuuid.lib
+}
+win32:!winrt {
     message(DXVA2 and D3D11VA renderers selected)
 
     SOURCES += \

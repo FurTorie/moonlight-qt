@@ -135,6 +135,24 @@ SdlInputHandler::SdlInputHandler(StreamingPreferences& prefs, int streamWidth, i
     m_SpecialKeyCombos[KeyComboToggleKeyboardGrab].scanCode = SDL_SCANCODE_K;
     m_SpecialKeyCombos[KeyComboToggleKeyboardGrab].enabled = WMUtils::isRunningDesktopEnvironment();
 
+    m_SpecialKeyCombos[KeyComboToggleMicrophone].keyCombo = KeyComboToggleMicrophone;
+    m_SpecialKeyCombos[KeyComboToggleMicrophone].keyCode = SDLK_n;
+    m_SpecialKeyCombos[KeyComboToggleMicrophone].scanCode = SDL_SCANCODE_N;
+#ifdef HAVE_CLIENT_DEVICES
+    m_SpecialKeyCombos[KeyComboToggleMicrophone].enabled = true;
+#else
+    m_SpecialKeyCombos[KeyComboToggleMicrophone].enabled = false;
+#endif
+
+    m_SpecialKeyCombos[KeyComboToggleCameras].keyCombo = KeyComboToggleCameras;
+    m_SpecialKeyCombos[KeyComboToggleCameras].keyCode = SDLK_w;
+    m_SpecialKeyCombos[KeyComboToggleCameras].scanCode = SDL_SCANCODE_W;
+#ifdef HAVE_CLIENT_DEVICES
+    m_SpecialKeyCombos[KeyComboToggleCameras].enabled = true;
+#else
+    m_SpecialKeyCombos[KeyComboToggleCameras].enabled = false;
+#endif
+
     m_OldIgnoreDevices = SDL_GetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES);
     m_OldIgnoreDevicesExcept = SDL_GetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT);
 
