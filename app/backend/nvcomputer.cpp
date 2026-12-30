@@ -6,6 +6,7 @@
 #include <QHostInfo>
 #include <QNetworkInterface>
 #include <QNetworkProxy>
+#include <algorithm>
 
 #define SER_NAME "hostname"
 #define SER_UUID "uuid"
@@ -483,6 +484,29 @@ bool NvComputer::updateAppList(QVector<NvApp> newAppList) {
     return true;
 }
 
+/// Whether a cable connects us directly to the network of this address
+static bool isOnWiredNetwork(const NvAddress& address, const QList<QNetworkInterface>& interfaces)
+{
+    QHostAddress host;
+    if (!host.setAddress(address.address())) {
+        return false;
+    }
+
+    for (const QNetworkInterface& nic : interfaces) {
+        if (nic.type() != QNetworkInterface::Ethernet || !(nic.flags() & QNetworkInterface::IsRunning)) {
+            continue;
+        }
+        const auto entries = nic.addressEntries();
+        for (const QNetworkAddressEntry& entry : entries) {
+            if (entry.prefixLength() > 0 && host.protocol() == entry.ip().protocol() &&
+                    host.isInSubnet(entry.ip(), entry.prefixLength())) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 QVector<NvAddress> NvComputer::uniqueAddresses() const
 {
     QReadLocker readLocker(&lock);
@@ -509,6 +533,15 @@ QVector<NvAddress> NvComputer::uniqueAddresses() const
                 j--;
             }
         }
+    }
+
+    // A PC can be reachable over both Wi-Fi and a cable. The first address that answers
+    // carries the stream, so the cable goes first.
+    if (uniqueAddressList.count() > 1) {
+        const auto interfaces = QNetworkInterface::allInterfaces();
+        std::stable_partition(uniqueAddressList.begin(), uniqueAddressList.end(), [&interfaces](const NvAddress& address) {
+            return isOnWiredNetwork(address, interfaces);
+        });
     }
 
     // We must have at least 1 address

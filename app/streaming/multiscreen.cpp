@@ -100,6 +100,13 @@ bool ScreenGroup::isSupported(const NvComputer* computer)
 #endif
 }
 
+/// Windows truncates rates such as 59.94 Hz. Streaming at 59 would then skip a picture every second.
+static int roundRefreshRate(int rate)
+{
+    static const int truncated[] = {23, 29, 47, 59, 71, 74, 89, 99, 119, 143, 164, 239};
+    return std::find(std::begin(truncated), std::end(truncated), rate) != std::end(truncated) ? rate + 1 : rate;
+}
+
 QList<ScreenGroup::Screen> ScreenGroup::findScreens()
 {
     QList<Screen> found;
@@ -118,7 +125,7 @@ QList<ScreenGroup::Screen> ScreenGroup::findScreens()
         }
         Screen entry = {screen->name(),
                         QRect(mode.dmPosition.x, mode.dmPosition.y, mode.dmPelsWidth, mode.dmPelsHeight),
-                        (int)mode.dmDisplayFrequency,
+                        roundRefreshRate((int)mode.dmDisplayFrequency),
                         (info.dwFlags & MONITORINFOF_PRIMARY) != 0};
         if (entry.primary) {
             found.prepend(entry);
