@@ -6,6 +6,7 @@
 
 #include "backend/identitymanager.h"
 #include "backend/nvhttp.h"
+#include "path.h"
 #include "SDL_compat.h"
 
 #include <QAbstractNativeEventFilter>
@@ -239,7 +240,8 @@ void ScreenGroup::launch(int index)
     auto process = new QProcess(this);
     m_Children[index].process = process;
     process->setProcessChannelMode(QProcess::SeparateChannels);
-    process->setStandardErrorFile(QProcess::nullDevice());
+    // Members log to their error output instead of a file
+    process->setStandardErrorFile(Path::getLogDir() + QString("/Moonlight-screen%1.log").arg(index + 1));
     process->setWorkingDirectory(QDir::currentPath());
     connect(process, &QProcess::readyReadStandardOutput, this, [this, index] { handleOutput(index); });
     connect(process, &QProcess::finished, this, [this, index] { handleExit(index); });
