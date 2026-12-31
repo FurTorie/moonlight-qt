@@ -1008,6 +1008,11 @@ int main(int argc, char *argv[])
             streamParser.parse(app.arguments(), preferences);
             QString host    = streamParser.getHost();
             QString appName = streamParser.getAppName();
+            if (groupMember) {
+                initialView = "qrc:/gui/ScreenGroupMemberSegue.qml";
+                engine.rootContext()->setContextProperty("launcher", new ScreenGroupMember::Launcher(preferences, &app));
+                break;
+            }
             auto launcher   = new CliStartStream::Launcher(host, appName, preferences, &app);
             engine.rootContext()->setContextProperty("launcher", launcher);
             break;

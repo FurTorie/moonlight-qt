@@ -73,7 +73,11 @@ Item {
             stackView.pop()
         }
 
-        if (quitAfter && !streamSegueErrorDialog.text) {
+        if (screenGroupMember && streamSegueErrorDialog.text) {
+            // Nobody would see a dialog here
+            launcher.fail(streamSegueErrorDialog.text)
+        }
+        else if (quitAfter && !streamSegueErrorDialog.text) {
             // If this was a CLI launch without errors, exit now
             Qt.quit()
         }
@@ -179,6 +183,10 @@ Item {
             for (var i = 0; i < session.launchWarnings.length; i++) {
                 var text = session.launchWarnings[i]
                 console.warn(text)
+                if (screenGroupMember) {
+                    // This window is invisible
+                    continue
+                }
 
                 // Show the tooltip for 3 seconds
                 var toast = Qt.createQmlObject('import QtQuick.Controls 2.2; ToolTip {}', parent, '')

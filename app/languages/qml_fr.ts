@@ -1740,6 +1740,37 @@
         <source>The host PC did not answer: %1</source>
         <translation>Le PC hôte n&apos;a pas répondu : %1</translation>
     </message>
+    <message>
+        <source>The host PC does not offer additional screens</source>
+        <translation>Le PC hôte ne propose pas d&apos;écrans supplémentaires</translation>
+    </message>
+    <message>
+        <source>The screen took too long to open</source>
+        <translation>L&apos;écran a mis trop de temps à s&apos;ouvrir</translation>
+    </message>
+    <message>
+        <source>Moonlight stopped unexpectedly</source>
+        <translation>Moonlight s&apos;est arrêté de façon inattendue</translation>
+    </message>
+    <message>
+        <source>Screen %1 could not be opened: %2</source>
+        <translation>L&apos;écran %1 n&apos;a pas pu s&apos;ouvrir : %2</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenGroupMember::Launcher</name>
+    <message>
+        <source>Another PC answered instead of %1</source>
+        <translation>Un autre PC a répondu à la place de %1</translation>
+    </message>
+    <message>
+        <source>%1 does not recognize this screen</source>
+        <translation>%1 ne reconnaît pas cet écran</translation>
+    </message>
+    <message>
+        <source>Another app is running on %1</source>
+        <translation>Une autre application est ouverte sur %1</translation>
+    </message>
 </context>
 <context>
     <name>StatsPositionPicker</name>

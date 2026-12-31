@@ -189,7 +189,7 @@ ApplicationWindow {
             inactivityTimer.stop()
 
             // Restart polling if it was stopped
-            if (!pollingActive) {
+            if (!pollingActive && !screenGroupMember) {
                 ComputerManager.startPolling()
                 pollingActive = true
             }
@@ -205,7 +205,7 @@ ApplicationWindow {
             inactivityTimer.stop()
 
             // Restart polling if it was stopped
-            if (!pollingActive) {
+            if (!pollingActive && !screenGroupMember) {
                 ComputerManager.startPolling()
                 pollingActive = true
             }

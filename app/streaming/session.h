@@ -185,7 +185,7 @@ private:
     void toggleCameras();
 
     // Shows a short text over the stream. Main thread only.
-    void showMessage(const QString& text);
+    void showMessage(const QString& text, int duration = 0);
 
     void hideMessage(int id);
 

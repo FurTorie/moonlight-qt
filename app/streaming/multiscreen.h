@@ -3,12 +3,17 @@
 #include "backend/nvapp.h"
 #include "backend/nvcomputer.h"
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QProcess>
 #include <QRect>
 #include <QVariantList>
 
+#include <memory>
 #include <vector>
+
+class Session;
+class StreamingPreferences;
 
 /**
  * Streams several screens of the host at once, each on a screen of this computer.
@@ -17,6 +22,10 @@
  * screen and makes them behave as one: they are minimized, restored and closed together.
  * The first screen streams the app. The others are additional monitors of the host, which
  * knows them as screens of this same paired client.
+ *
+ * Only this object knows the host: each member is told where to connect and what to stream.
+ * The host describes itself differently to each screen, so members must neither look for
+ * the app themselves nor touch the saved list of hosts. A member that fails is started again.
  */
 class ScreenGroup : public QObject
 {
@@ -54,8 +63,12 @@ private:
 
     struct Child {
         QProcess* process = nullptr;
+        bool launched = false; // At least once
         bool started = false;
         bool minimized = false;
+        int attempts = 0;
+        QElapsedTimer uptime;
+        QString error;
     };
 
     /// Where a screen goes on the host's desktop, relative to an earlier one
@@ -68,7 +81,11 @@ private:
     static QList<Screen> findScreens();
     static Placement place(const QList<Screen>& screens, int index);
 
+    static NvApp findMonitorApp(const NvComputer* computer);
+
+    QByteArray describe(int index) const;
     void launch(int index);
+    void launchNext(int index);
     void handleOutput(int index);
     void handleExit(int index);
     void setMinimized(bool minimized);
@@ -79,6 +96,7 @@ private:
 
     NvComputer* m_Computer;
     NvApp m_App;
+    NvApp m_MonitorApp;
     QList<Screen> m_Screens;
     std::vector<Child> m_Children;
     HotkeyFilter* m_HotkeyFilter = nullptr;
@@ -94,11 +112,37 @@ void start();
 bool isActive();
 
 void reportStarted();
+/// The group decides whether to try again and tells the user
+void reportFailed(const QString& error);
 void reportMinimized(bool minimized);
 /// Measurements for the performance overlay of the other screens
 void reportStats(const QByteArray& stats);
 
-/// Asks the group to end. Works at any time, unlike an SDL event.
 constexpr int SDL_CODE_MINIMIZE = 120;
 constexpr int SDL_CODE_RESTORE = 121;
+constexpr int SDL_CODE_MESSAGE = 122; // data1 is a QString* to delete
+
+/// Prepares the session that the group asked for
+class Launcher : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit Launcher(StreamingPreferences* preferences, QObject* parent = nullptr);
+    ~Launcher();
+
+    Q_INVOKABLE void execute();
+    Q_INVOKABLE void fail(const QString& error);
+
+signals:
+    void sessionCreated(QString appName, Session* session);
+
+    // Internal: a worker thread contacted the host
+    void prepared(QString error);
+
+private:
+    StreamingPreferences* m_Preferences;
+    std::unique_ptr<NvComputer> m_Computer;
+    NvApp m_App;
+};
 }

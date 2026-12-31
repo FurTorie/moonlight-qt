@@ -484,6 +484,7 @@ void StreamCommandLineParser::parse(const QStringList &args, StreamingPreference
             preferences->enableCameras = false;
             preferences->backgroundGamepad = false;
             preferences->richPresence = false;
+            preferences->quitAppAfter = false;
         }
     }
 

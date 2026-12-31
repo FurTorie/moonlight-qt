@@ -34,6 +34,7 @@
 #define SDL_CODE_HIDE_MESSAGE 108
 
 #define MESSAGE_DURATION_MS 3000
+#define IMPORTANT_MESSAGE_DURATION_MS 12000
 
 #include <openssl/rand.h>
 
@@ -1536,7 +1537,7 @@ static void pushUserEvent(int code, int value = 0)
     SDL_PushEvent(&event);
 }
 
-void Session::showMessage(const QString& text)
+void Session::showMessage(const QString& text, int duration)
 {
     if (m_MouseEmulationRefCount > 0) {
         // Mouse emulation is already using the overlay
@@ -1545,7 +1546,7 @@ void Session::showMessage(const QString& text)
 
     m_OverlayManager.updateOverlayText(Overlay::OverlayStatusUpdate, text.toUtf8().constData());
     m_OverlayManager.setOverlayState(Overlay::OverlayStatusUpdate, true);
-    SDL_AddTimer(MESSAGE_DURATION_MS, [](Uint32, void* id) -> Uint32 {
+    SDL_AddTimer(duration > 0 ? duration : MESSAGE_DURATION_MS, [](Uint32, void* id) -> Uint32 {
         pushUserEvent(SDL_CODE_HIDE_MESSAGE, (int)(intptr_t)id);
         return 0;
     }, (void*)(intptr_t)++m_MessageId);
@@ -2191,6 +2192,12 @@ void Session::exec()
             case ScreenGroupMember::SDL_CODE_RESTORE:
                 SDL_RestoreWindow(m_Window);
                 break;
+            case ScreenGroupMember::SDL_CODE_MESSAGE:
+            {
+                const std::unique_ptr<QString> text(static_cast<QString*>(event.user.data1));
+                showMessage(*text, IMPORTANT_MESSAGE_DURATION_MS);
+                break;
+            }
             case SDL_CODE_HIDE_MESSAGE:
                 hideMessage((int)(intptr_t)event.user.data1);
                 break;
